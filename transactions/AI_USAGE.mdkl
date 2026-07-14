@@ -1,0 +1,81 @@
+# Uso de Inteligencia Artificial
+
+## Declaración de uso de IA
+
+Este proyecto fue desarrollado con el apoyo de herramientas de Inteligencia Artificial Generativa como un asistente para acelerar el desarrollo y mejorar la documentación. Todas las decisiones de arquitectura, implementación, validación y diseño de la solución fueron tomadas por el autor.
+
+## Herramienta utilizada
+
+* ChatGPT (OpenAI, GPT-5.5)
+
+---
+
+## ¿Para qué se utilizó?
+
+La herramienta fue utilizada como apoyo para:
+
+* Documentación mediante Swagger/OpenAPI.
+* Revisar pruebas unitarias y sugerir escenarios adicionales de prueba.
+
+---
+
+## ¿Qué partes fueron aceptadas, modificadas o descartadas?
+
+### Aceptadas
+
+Se utilizaron como base diversas recomendaciones relacionadas con:
+
+* Documentación de la API con Swagger/OpenAPI.
+
+### Modificadas
+
+La mayor parte del código sugerido fue revisado y adaptado antes de incorporarse al proyecto. Entre las modificaciones realizadas se encuentran:
+
+* Convenciones de nombres.
+* Casos de prueba unitarios.
+
+Las implementaciones fueron ajustadas para cumplir con los requerimientos funcionales y mantener una solución clara y mantenible.
+
+### Descartadas
+
+Algunas sugerencias no fueron incorporadas debido a que:
+
+* Existían alternativas consideradas más adecuadas para este proyecto.
+
+---
+
+## ¿Cómo se validó el resultado?
+
+Todo el contenido generado con apoyo de IA fue revisado y validado antes de formar parte de la solución.
+
+Las validaciones realizadas incluyeron:
+
+* Compilación exitosa del proyecto utilizando Maven.
+* Pruebas manuales de los endpoints mediante Postman.
+* Verificación del almacenamiento de información en la base de datos H2.
+* Ejecución de pruebas unitarias.
+
+---
+
+## Decisiones técnicas tomadas por el autor
+
+Las siguientes decisiones fueron responsabilidad del autor del proyecto:
+
+* Definición de la arquitectura general de la solución.
+* Implementación de una arquitectura por capas (Controller, Service y Repository).
+* Separación entre entidades y DTOs.
+* Implementación de la identificacion global de la transacción mediante el campo `externalTransactionId`.
+* Diseño del mecanismo de reprocesamiento con límite máximo de reintentos.
+* Definición del flujo y reglas de transición entre estados de las transacciones.
+* Implementación del historial de eventos mediante la entidad `TransactionEvent`.
+* Estrategia de manejo de excepciones.
+* Estrategia y cobertura de pruebas unitarias.
+* Selección de dependencias Maven.
+* Dockerización de la aplicación.
+* Revisión e integración final de todos los componentes de la solución.
+
+---
+
+## Declaración final
+
+La Inteligencia Artificial fue utilizada como una herramienta de apoyo para agilizar el desarrollo, consultar buenas prácticas y explorar alternativas de implementación. La integración de la solución, las decisiones técnicas, la validación del código y el resultado final son responsabilidad del autor.

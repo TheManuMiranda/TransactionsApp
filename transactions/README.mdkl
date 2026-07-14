@@ -1,0 +1,342 @@
+# Transactions API
+
+## Descripción
+
+Transactions API es un servicio REST desarrollado con **Java 17** y **Spring Boot 3.5.6**, cuyo objetivo es registrar, consultar y procesar transacciones provenientes de sistemas externos.
+
+La aplicación implementa un flujo sencillo de procesamiento de transacciones con soporte para:
+
+- Registro de transacciones.
+- Garantizar que una transaccion sea unica mediante su identificador externo.
+- Consulta con filtros y paginación.
+- Procesamiento de transacciones.
+- Reproceso controlado.
+- Historial de eventos por transacción.
+- Documentación mediante Swagger/OpenAPI.
+
+Para simplificar la prueba técnica se utiliza una base de datos **H2 en memoria**, por lo que no es necesario instalar un motor de base de datos externo.
+
+---
+
+# Tecnologías utilizadas
+
+- Java 17
+- Spring Boot 3.5.6
+- Spring Web
+- Spring Data JPA
+- H2 Database
+- Spring Validation
+- Lombok
+- Springdoc OpenAPI (Swagger)
+- Maven
+- Docker
+
+---
+
+# Arquitectura
+
+El proyecto sigue una arquitectura en capas:
+
+```
+Controller
+     │
+     ▼
+Service
+     │
+     ▼
+Repository
+     │
+     ▼
+H2 Database
+```
+
+Separando claramente:
+
+- API REST
+- Lógica de negocio
+- Acceso a datos
+
+---
+
+# Cómo ejecutar el proyecto
+
+## Requisitos
+
+- Java 17
+- Maven 3.9+
+- Git
+
+Clonar el repositorio
+
+```bash
+git clone <repository-url>
+```
+
+Entrar al proyecto
+
+```bash
+cd transactions
+```
+
+Compilar
+
+```bash
+./mvnw clean package
+```
+
+Ejecutar
+
+```bash
+./mvnw spring-boot:run
+```
+
+La aplicación iniciará en
+
+```
+http://localhost:8080
+```
+
+---
+
+# Ejecución con Docker
+
+Construir la imagen
+
+```bash
+docker build -t transactions-api .
+```
+
+Ejecutar
+
+```bash
+docker run -p 8080:8080 transactions-api
+```
+
+---
+
+# Cómo ejecutar pruebas
+
+Ejecutar todas las pruebas
+
+```bash
+./mvnw test
+```
+
+Compilar omitiendo pruebas
+
+```bash
+./mvnw clean package -DskipTests
+```
+
+---
+
+# Swagger
+
+Una vez iniciada la aplicación:
+
+Swagger UI
+
+```
+http://localhost:8080/swagger-ui/index.html
+```
+
+OpenAPI
+
+```
+http://localhost:8080/v3/api-docs
+```
+
+---
+
+# H2 Console
+
+```
+http://localhost:8080/h2-console
+```
+
+Configuración
+
+```
+JDBC URL:
+jdbc:h2:mem:testdb
+
+User:
+sa
+
+Password:
+(empty)
+```
+
+---
+
+# Endpoints disponibles
+
+## Crear transacción
+
+```
+POST /api/v1/transaction
+```
+
+## Obtener una transacción
+
+```
+GET /api/v1/transaction/{id}
+```
+
+## Obtener transacciones
+
+```
+GET /api/v1/transactions
+```
+
+Filtros disponibles:
+
+- status
+- transactionType
+- sourceSystem
+- from
+- to
+- page
+- size
+- sort
+- direction
+
+---
+
+## Actualizar transacción
+
+```
+PUT /api/v1/transaction/{id}
+```
+
+---
+
+## Eliminar transacción
+
+```
+DELETE /api/v1/transaction/{id}
+```
+
+---
+
+## Procesar transacción
+
+```
+POST /api/v1/transactions/{id}/process
+```
+
+---
+
+## Reprocesar transacción
+
+```
+POST /api/v1/transactions/{id}/retry
+```
+
+Solo permitido cuando la transacción se encuentra en:
+
+- FAILED
+- RETRY_PENDING
+
+---
+
+# Ejemplo de request
+
+```json
+{
+  "externalTransactionId": "TXN-1001",
+  "transactionType": "PAYMENT",
+  "sourceSystem": "ERP_SYSTEM",
+  "receivedAt": "2026-07-13T10:00:00",
+  "payload": "{\"customerId\":1001,\"amount\":150.50,\"currency\":\"USD\"}"
+}
+```
+
+---
+
+# Ejemplo de respuesta
+
+```json
+{
+  "id": 1,
+  "externalTransactionId": "TXN-1001",
+  "transactionType": "PAYMENT",
+  "sourceSystem": "ERP_SYSTEM",
+  "status": "RECEIVED",
+  "receivedAt": "2026-07-13T10:00:00",
+  "payload": "{\"customerId\":1001,\"amount\":150.50,\"currency\":\"USD\"}"
+}
+```
+
+---
+
+# Flujo de procesamiento
+
+```
+RECEIVED
+      │
+      ▼
+PROCESSING
+      │
+      ├──────────────┐
+      ▼              ▼
+PROCESSED        FAILED
+                      │
+                      ▼
+                  RETRY
+                      │
+                      ▼
+                PROCESSING
+```
+
+Cada cambio de estado genera un registro en la tabla **TransactionEvent**, permitiendo consultar el historial completo de una transacción.
+
+---
+
+# Decisiones técnicas
+
+Durante el desarrollo se tomaron las siguientes decisiones:
+
+- Uso de una arquitectura por capas (Controller, Service y Repository).
+- Separación entre la entidad Transaction y TransactionEvent para mantener un historial de cambios sin duplicar información.
+- Uso de DTOs para desacoplar el modelo de persistencia de la API pública.
+- Implementación de idempotencia mediante el campo externalTransactionId.
+- Uso de Spring Validation para validar los datos de entrada.
+- Persistencia mediante Spring Data JPA.
+- Base de datos H2 para simplificar la ejecución de la prueba técnica.
+- Documentación automática mediante OpenAPI/Swagger.
+- Manejo centralizado de excepciones mediante excepciones personalizadas.
+
+---
+
+# Supuestos realizados
+
+- El identificador externo es único por transacción.
+- El payload se almacena como texto sin procesar.
+- El procesamiento es síncrono.
+- El endpoint de retry reprocesa la misma transacción; nunca crea una nueva.
+- Existe un número máximo configurable de reintentos.
+- Una transacción procesada exitosamente no puede reprocesarse.
+
+---
+
+# Mejoras futuras
+
+- Autenticación y autorización mediante Spring Security y JWT.
+- Procesamiento asíncrono utilizando RabbitMQ o Kafka.
+- Scheduler para reintentos automáticos.
+- Configuración del máximo de reintentos mediante propiedades. (Implementado en una última iteración)
+- Persistencia en PostgreSQL o MySQL.
+- Integración con Flyway o Liquibase para versionado de base de datos.
+- Cobertura completa de pruebas unitarias e integración.
+- Pipeline CI/CD con GitHub Actions o Jenkins.
+
+---
+
+# Autor
+
+Erik Miranda
+
+Senior Software Engineer
+
+Java | Spring Boot | AWS | React | TypeScript
